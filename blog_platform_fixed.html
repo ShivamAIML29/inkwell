@@ -1,0 +1,423 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { font-family: var(--font-sans); max-width: 900px; margin: 0 auto; padding: 1.25rem 1rem; }
+.nav { display: flex; align-items: center; justify-content: space-between; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+.nav-brand { font-size: 18px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 8px; }
+.nav-actions { display: flex; gap: 8px; align-items: center; }
+.btn { background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; font-size: 13px; color: var(--color-text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--color-background-secondary); }
+.btn-primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.btn-primary:hover { opacity: 0.85; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-danger { color: var(--color-text-danger); border-color: var(--color-border-danger); }
+.btn-danger:hover { background: var(--color-background-danger); }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 1.25rem; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); }
+.card-header { padding: 0.875rem 1.25rem; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+.card-body { padding: 1.25rem; }
+.post-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 0.875rem; cursor: pointer; }
+.post-card:hover { border-color: var(--color-border-primary); }
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.tag-tech { background: #E6F1FB; color: #0C447C; }
+.tag-life { background: #E1F5EE; color: #085041; }
+.tag-design { background: #FBEAF0; color: #72243E; }
+.tag-science { background: #FAEEDA; color: #633806; }
+.av-sm { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; }
+input[type=text], input[type=email], input[type=password], textarea, select { width: 100%; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 13px; font-family: var(--font-sans); color: var(--color-text-primary); background: var(--color-background-primary); }
+textarea { resize: none; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--color-border-primary); }
+.form-group { margin-bottom: 0.875rem; }
+.form-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; display: block; }
+.overlay { display: none; background: rgba(0,0,0,0.4); padding: 2rem 1rem; }
+.overlay.open { display: block; }
+.modal-box { background: var(--color-background-primary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); padding: 1.5rem; max-width: 400px; margin: 0 auto; }
+.tab-row { display: flex; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.25rem; }
+.tab { background: none; border: none; cursor: pointer; padding: 8px 16px; font-size: 13px; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+.like-btn { background: none; border: none; cursor: pointer; font-size: 12px; color: var(--color-text-tertiary); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; }
+.like-btn:hover { background: var(--color-background-secondary); }
+.like-btn.liked { color: #E24B4A; }
+.comment { padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.comment:last-child { border-bottom: none; }
+.err { font-size: 12px; color: var(--color-text-danger); margin-bottom: 8px; display: none; }
+.notif-bar { background: var(--color-background-success); color: var(--color-text-success); border: 0.5px solid var(--color-border-success); border-radius: var(--border-radius-md); padding: 8px 14px; font-size: 13px; margin-bottom: 1rem; display: none; }
+.notif-bar.show { display: block; }
+</style>
+
+<h2 class="sr-only">Inkwell blog platform with authentication, posts, and comments</h2>
+
+<div class="app">
+  <div class="notif-bar" id="notif"></div>
+
+  <nav class="nav">
+    <div class="nav-brand"><i class="ti ti-pencil" style="font-size:20px" aria-hidden="true"></i> Inkwell</div>
+    <div class="nav-actions">
+      <span id="nav-user" style="font-size:13px; color:var(--color-text-secondary); display:none"></span>
+      <button class="btn btn-sm" id="btn-login" onclick="showOverlay('login')"><i class="ti ti-login" aria-hidden="true"></i> Sign in</button>
+      <button class="btn btn-sm btn-primary" id="btn-reg" onclick="showOverlay('register')">Register</button>
+      <button class="btn btn-sm btn-primary" id="btn-new" style="display:none" onclick="toggleNewPost()"><i class="ti ti-plus" aria-hidden="true"></i> New Post</button>
+      <button class="btn btn-sm btn-danger" id="btn-logout" style="display:none" onclick="doLogout()"><i class="ti ti-logout" aria-hidden="true"></i> Logout</button>
+    </div>
+  </nav>
+
+  <div id="overlay-login" class="overlay">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+        <span style="font-size:16px; font-weight:500">Sign in</span>
+        <button class="btn btn-sm" onclick="hideOverlay('login')"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+      <div class="tab-row">
+        <button class="tab active" onclick="switchAuth('login')">Sign in</button>
+        <button class="tab" onclick="switchAuth('register')">Register</button>
+      </div>
+      <div id="login-pane">
+        <div class="form-group"><label class="form-label">Username</label><input type="text" id="l-user" placeholder="alice"></div>
+        <div class="form-group"><label class="form-label">Password</label><input type="password" id="l-pass" placeholder="pass123"></div>
+        <div class="err" id="l-err"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign in</button>
+        <p style="font-size:11px; color:var(--color-text-tertiary); text-align:center; margin-top:10px">Demo: alice / pass123</p>
+      </div>
+      <div id="register-pane" style="display:none">
+        <div class="form-group"><label class="form-label">Username</label><input type="text" id="r-user" placeholder="Choose a username"></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" id="r-email" placeholder="you@email.com"></div>
+        <div class="form-group"><label class="form-label">Password</label><input type="password" id="r-pass" placeholder="Choose a password"></div>
+        <div class="err" id="r-err"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Create account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="new-post-box" style="display:none; background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:1.25rem; margin-bottom:1rem">
+    <div style="font-weight:500; margin-bottom:1rem">Write a new post</div>
+    <div class="form-group"><label class="form-label">Title</label><input type="text" id="p-title" placeholder="Post title..."></div>
+    <div class="form-group"><label class="form-label">Category</label>
+      <select id="p-cat"><option value="tech">Technology</option><option value="life">Lifestyle</option><option value="design">Design</option><option value="science">Science</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Content</label><textarea id="p-body" rows="4" placeholder="Write your post..."></textarea></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end">
+      <button class="btn" onclick="toggleNewPost()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPost()"><i class="ti ti-send" aria-hidden="true"></i> Publish</button>
+    </div>
+  </div>
+
+  <div id="main-layout" class="layout">
+    <div id="list-col">
+      <div id="posts-list"></div>
+    </div>
+    <div id="detail-col" style="display:none; grid-column:1/-1">
+      <button class="btn btn-sm" style="margin-bottom:1rem" onclick="closeDetail()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Back</button>
+      <div id="detail-card" style="background:var(--color-background-primary); border:0.5px solid var(--color-border-tertiary); border-radius:var(--border-radius-lg); padding:1.5rem; margin-bottom:1rem"></div>
+      <div id="comments-card" class="card">
+        <div class="card-header">
+          <span style="font-weight:500">Comments</span>
+          <span id="cmt-count" style="font-size:12px; color:var(--color-text-tertiary)"></span>
+        </div>
+        <div id="cmt-list"></div>
+        <div id="cmt-form" style="padding:1.25rem; border-top:0.5px solid var(--color-border-tertiary)"></div>
+      </div>
+    </div>
+    <aside id="sidebar-col">
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-header"><span style="font-weight:500; font-size:14px">Stats</span></div>
+        <div class="card-body" style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+          <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:10px; text-align:center"><div id="s-posts" style="font-size:20px; font-weight:500">0</div><div style="font-size:11px; color:var(--color-text-tertiary)">Posts</div></div>
+          <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:10px; text-align:center"><div id="s-cmts" style="font-size:20px; font-weight:500">0</div><div style="font-size:11px; color:var(--color-text-tertiary)">Comments</div></div>
+          <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:10px; text-align:center"><div id="s-users" style="font-size:20px; font-weight:500">0</div><div style="font-size:11px; color:var(--color-text-tertiary)">Authors</div></div>
+          <div style="background:var(--color-background-secondary); border-radius:var(--border-radius-md); padding:10px; text-align:center"><div id="s-likes" style="font-size:20px; font-weight:500">0</div><div style="font-size:11px; color:var(--color-text-tertiary)">Likes</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="card-header"><span style="font-weight:500; font-size:14px">Categories</span></div>
+        <div class="card-body" id="cat-sidebar" style="display:flex; flex-direction:column; gap:8px"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span style="font-weight:500; font-size:14px">Top authors</span></div>
+        <div class="card-body" id="auth-sidebar" style="display:flex; flex-direction:column; gap:10px"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const catMap = {tech:{label:'Technology',cls:'tag-tech'},life:{label:'Lifestyle',cls:'tag-life'},design:{label:'Design',cls:'tag-design'},science:{label:'Science',cls:'tag-science'}};
+const uColors = ['#E6F1FB:#0C447C','#E1F5EE:#085041','#FBEAF0:#72243E','#FAEEDA:#633806','#EAF3DE:#27500A','#FCEBEB:#791F1F'];
+
+let D = {
+  user: null,
+  postId: null,
+  users: [
+    {id:1,un:'alice',em:'alice@x.com',pw:'pass123'},
+    {id:2,un:'bob',em:'bob@x.com',pw:'pass456'},
+    {id:3,un:'carol',em:'carol@x.com',pw:'pass789'},
+  ],
+  posts: [
+    {id:1,title:'Getting Started with Web Development',cat:'tech',by:'alice',date:'May 20',excerpt:'A guide to kickstarting your journey into web development — from HTML to deploying your first app.',body:'<p>Web development is one of the most rewarding skills you can learn. Start with HTML for structure, CSS for styling, and JavaScript for interactivity.</p><p>The best advice? Build real things. Write code every day, break things, and learn from the process. Your first project does not need to be perfect — it just needs to exist.</p>',likes:12,likedBy:[]},
+    {id:2,title:'The Art of Slow Living',cat:'life',by:'bob',date:'May 19',excerpt:'How slowing down and being intentional about your time can dramatically improve your wellbeing.',body:'<p>We live in a world obsessed with speed. But what if the secret to a richer life is actually slowing down?</p><p>Slow living is about doing things with more intention — quality over quantity, presence over performance. Try sitting quietly for five minutes before reaching for your phone tomorrow morning.</p>',likes:8,likedBy:[]},
+    {id:3,title:'Design Systems That Scale',cat:'design',by:'carol',date:'May 18',excerpt:'Lessons learned building design systems for teams of all sizes.',body:'<p>A design system is only as good as its adoption. The best systems solve real pain points, are maintained by people who use them daily, and evolve continuously.</p><p>Start small: pick your five most reused components, document them well, and get them in front of developers. Momentum builds from there.</p>',likes:15,likedBy:[]},
+    {id:4,title:'Why Sleep is Your Superpower',cat:'science',by:'alice',date:'May 17',excerpt:'The neuroscience behind sleep and why 8 hours might be your highest-leverage health habit.',body:'<p>While you sleep, your brain consolidates memories, clears metabolic waste, and repairs cellular damage. Chronic sleep deprivation links to Alzheimer\'s, cardiovascular disease, and depression.</p><p>7–9 hours of quality sleep is not a luxury. It is the foundation everything else is built on.</p>',likes:21,likedBy:[]},
+  ],
+  comments: [
+    {id:1,pid:1,by:'bob',date:'May 21',text:'This is exactly what I needed. Just started learning HTML last week!',likes:3,likedBy:[]},
+    {id:2,pid:1,by:'carol',date:'May 21',text:'Great overview. I would also add: learn Git early — it is just as important as the three core technologies.',likes:5,likedBy:[]},
+    {id:3,pid:2,by:'alice',date:'May 20',text:'The five minutes of quiet before phones is something I started last year. It genuinely changed my mornings.',likes:4,likedBy:[]},
+    {id:4,pid:3,by:'bob',date:'May 19',text:'The adoption problem is so real. We spent six months on a system nobody used because we never involved the devs.',likes:7,likedBy:[]},
+    {id:5,pid:4,by:'carol',date:'May 18',text:'Matthew Walker\'s "Why We Sleep" goes deep on this — highly recommend.',likes:9,likedBy:[]},
+  ],
+  nPid:5, nCid:6, nUid:4
+};
+
+function ucol(un) {
+  const i = D.users.findIndex(u=>u.un===un) % uColors.length;
+  const [bg,fg] = uColors[Math.max(0,i)].split(':');
+  return {bg,fg};
+}
+function ini(n) { return (n||'?').slice(0,2).toUpperCase(); }
+
+function notify(msg, type) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.style.background = type==='err' ? 'var(--color-background-danger)' : 'var(--color-background-success)';
+  n.style.color = type==='err' ? 'var(--color-text-danger)' : 'var(--color-text-success)';
+  n.style.borderColor = type==='err' ? 'var(--color-border-danger)' : 'var(--color-border-success)';
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2800);
+}
+
+function showOverlay(id) { document.getElementById('overlay-'+id).classList.add('open'); }
+function hideOverlay(id) { document.getElementById('overlay-'+id).classList.remove('open'); }
+
+function switchAuth(tab) {
+  document.getElementById('login-pane').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-pane').style.display = tab==='register'?'block':'none';
+  document.querySelectorAll('#overlay-login .tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+}
+
+function doLogin() {
+  const un = document.getElementById('l-user').value.trim();
+  const pw = document.getElementById('l-pass').value;
+  const u = D.users.find(x=>x.un===un&&x.pw===pw);
+  const err = document.getElementById('l-err');
+  if (!u) { err.textContent='Galat username ya password'; err.style.display='block'; return; }
+  err.style.display='none';
+  D.user = u;
+  hideOverlay('login');
+  updateNav();
+  notify('Welcome back, '+u.un+'!');
+}
+
+function doRegister() {
+  const un = document.getElementById('r-user').value.trim();
+  const em = document.getElementById('r-email').value.trim();
+  const pw = document.getElementById('r-pass').value;
+  const err = document.getElementById('r-err');
+  if (!un||!em||!pw) { err.textContent='Sab fields fill karein'; err.style.display='block'; return; }
+  if (D.users.find(x=>x.un===un)) { err.textContent='Username already le liya gaya hai'; err.style.display='block'; return; }
+  err.style.display='none';
+  const nu = {id:D.nUid++,un,em,pw};
+  D.users.push(nu);
+  D.user = nu;
+  hideOverlay('login');
+  updateNav();
+  notify('Account ban gaya! Welcome, '+un+'!');
+  renderSidebar();
+}
+
+function doLogout() { D.user=null; updateNav(); notify('Logout ho gaye'); }
+
+function updateNav() {
+  const li = !!D.user;
+  document.getElementById('btn-login').style.display = li?'none':'inline-flex';
+  document.getElementById('btn-reg').style.display = li?'none':'inline-flex';
+  document.getElementById('btn-new').style.display = li?'inline-flex':'none';
+  document.getElementById('btn-logout').style.display = li?'inline-flex':'none';
+  const nu = document.getElementById('nav-user');
+  nu.style.display = li?'inline':'none';
+  if (li) nu.textContent = D.user.un;
+  renderPosts();
+  if (D.postId) openPost(D.postId);
+}
+
+function toggleNewPost() {
+  const b = document.getElementById('new-post-box');
+  b.style.display = b.style.display==='none' ? 'block' : 'none';
+}
+
+function submitPost() {
+  if (!D.user) { showOverlay('login'); return; }
+  const title = document.getElementById('p-title').value.trim();
+  const body = document.getElementById('p-body').value.trim();
+  const cat = document.getElementById('p-cat').value;
+  if (!title||!body) { notify('Title aur content dono bharo','err'); return; }
+  D.posts.unshift({id:D.nPid++,title,cat,by:D.user.un,date:'Abhi',excerpt:body.slice(0,110)+'...',body:'<p>'+body.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')+'</p>',likes:0,likedBy:[]});
+  document.getElementById('p-title').value='';
+  document.getElementById('p-body').value='';
+  toggleNewPost();
+  renderPosts();
+  notify('Post publish ho gaya!');
+}
+
+function renderPosts() {
+  const c = document.getElementById('posts-list');
+  if (!D.posts.length) { c.innerHTML='<div style="padding:2rem; text-align:center; color:var(--color-text-tertiary); font-size:13px">Koi post nahi. Pehla post likhein!</div>'; return; }
+  c.innerHTML = D.posts.map(p=>{
+    const cat=catMap[p.cat], col=ucol(p.by), cmts=D.comments.filter(c=>c.pid===p.id).length;
+    return `<div class="post-card" onclick="openPost(${p.id})">
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
+        <span class="tag ${cat.cls}">${cat.label}</span>
+        <span style="font-size:11px; color:var(--color-text-tertiary)">${p.date}</span>
+      </div>
+      <div style="font-size:15px; font-weight:500; margin-bottom:6px">${p.title}</div>
+      <div style="font-size:13px; color:var(--color-text-secondary); line-height:1.6; margin-bottom:10px">${p.excerpt}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div style="display:flex; align-items:center; gap:8px">
+          <div class="av-sm" style="background:${col.bg};color:${col.fg}">${ini(p.by)}</div>
+          <span style="font-size:12px; color:var(--color-text-secondary)">${p.by}</span>
+        </div>
+        <div style="display:flex; gap:12px; font-size:12px; color:var(--color-text-tertiary)">
+          <span><i class="ti ti-heart" aria-hidden="true"></i> ${p.likes}</span>
+          <span><i class="ti ti-message" aria-hidden="true"></i> ${cmts}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const catCounts={};
+  D.posts.forEach(p=>{ catCounts[p.cat]=(catCounts[p.cat]||0)+1; });
+  document.getElementById('cat-sidebar').innerHTML = Object.entries(catMap).map(([k,v])=>`
+    <div style="display:flex; justify-content:space-between; align-items:center">
+      <span class="tag ${v.cls}">${v.label}</span>
+      <span style="font-size:12px; color:var(--color-text-tertiary)">${catCounts[k]||0} posts</span>
+    </div>`).join('');
+  const ac={};
+  D.posts.forEach(p=>{ ac[p.by]=(ac[p.by]||0)+1; });
+  document.getElementById('auth-sidebar').innerHTML = Object.entries(ac).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,ct])=>{
+    const c=ucol(n);
+    return `<div style="display:flex; align-items:center; gap:8px">
+      <div class="av-sm" style="background:${c.bg};color:${c.fg}">${ini(n)}</div>
+      <span style="font-size:13px; flex:1">${n}</span>
+      <span style="font-size:11px; color:var(--color-text-tertiary)">${ct} post${ct>1?'s':''}</span>
+    </div>`;
+  }).join('');
+  const tl = D.posts.reduce((a,p)=>a+p.likes,0)+D.comments.reduce((a,c)=>a+c.likes,0);
+  document.getElementById('s-posts').textContent = D.posts.length;
+  document.getElementById('s-cmts').textContent = D.comments.length;
+  document.getElementById('s-users').textContent = D.users.length;
+  document.getElementById('s-likes').textContent = tl;
+}
+
+function openPost(id) {
+  const p = D.posts.find(x=>x.id===id);
+  if (!p) return;
+  D.postId = id;
+  const cat=catMap[p.cat], col=ucol(p.by);
+  const isOwner = D.user && D.user.un===p.by;
+  const liked = D.user && p.likedBy.includes(D.user.un);
+  document.getElementById('detail-card').innerHTML = `
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px">
+      <span class="tag ${cat.cls}">${cat.label}</span>
+      <span style="font-size:11px; color:var(--color-text-tertiary)">${p.date}</span>
+    </div>
+    <div style="font-size:20px; font-weight:500; margin-bottom:12px">${p.title}</div>
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:1rem">
+      <div class="av-sm" style="background:${col.bg};color:${col.fg}">${ini(p.by)}</div>
+      <span style="font-size:13px; color:var(--color-text-secondary)">${p.by}</span>
+    </div>
+    <div style="font-size:14px; line-height:1.8; color:var(--color-text-secondary)">${p.body}</div>
+    <div style="display:flex; gap:8px; margin-top:1.25rem">
+      <button class="btn btn-sm ${liked?'liked-btn':''}" style="${liked?'color:#E24B4A':''}" onclick="likePost(${p.id})">
+        <i class="ti ti-heart" aria-hidden="true"></i> ${p.likes} likes
+      </button>
+      ${isOwner?`<button class="btn btn-sm btn-danger" onclick="delPost(${p.id})"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>`:''}
+    </div>`;
+  renderComments(id);
+  document.getElementById('list-col').style.display='none';
+  document.getElementById('sidebar-col').style.display='none';
+  document.getElementById('detail-col').style.display='block';
+  document.getElementById('main-layout').style.gridTemplateColumns='1fr';
+}
+
+function closeDetail() {
+  D.postId=null;
+  document.getElementById('list-col').style.display='block';
+  document.getElementById('sidebar-col').style.display='block';
+  document.getElementById('detail-col').style.display='none';
+  document.getElementById('main-layout').style.gridTemplateColumns='minmax(0,1fr) 260px';
+}
+
+function renderComments(pid) {
+  const cmts = D.comments.filter(c=>c.pid===pid);
+  document.getElementById('cmt-count').textContent = cmts.length+' comment'+(cmts.length!==1?'s':'');
+  document.getElementById('cmt-list').innerHTML = cmts.length ? cmts.map(c=>{
+    const col=ucol(c.by), liked=D.user&&c.likedBy.includes(D.user.un), mine=D.user&&D.user.un===c.by;
+    return `<div class="comment">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px">
+        <div class="av-sm" style="background:${col.bg};color:${col.fg}">${ini(c.by)}</div>
+        <span style="font-size:13px; font-weight:500">${c.by}</span>
+        <span style="font-size:11px; color:var(--color-text-tertiary)">${c.date}</span>
+      </div>
+      <div style="font-size:13px; color:var(--color-text-secondary); line-height:1.6">${c.text}</div>
+      <div style="margin-top:6px">
+        <button class="like-btn ${liked?'liked':''}" onclick="likeComment(${c.id})"><i class="ti ti-heart" aria-hidden="true"></i> ${c.likes}</button>
+        ${mine?`<button class="like-btn" style="color:var(--color-text-danger)" onclick="delComment(${c.id})"><i class="ti ti-trash" aria-hidden="true"></i> Delete</button>`:''}
+      </div>
+    </div>`;
+  }).join('') : '<div style="padding:1.25rem; text-align:center; font-size:13px; color:var(--color-text-tertiary)">Koi comment nahi. Pehla comment likhein!</div>';
+
+  const cf = document.getElementById('cmt-form');
+  if (D.user) {
+    cf.innerHTML = `<div style="font-size:13px; font-weight:500; margin-bottom:8px">Comment likhein</div>
+      <textarea id="cmt-in" rows="3" placeholder="Apne vichar share karein..."></textarea>
+      <div style="display:flex; justify-content:flex-end; margin-top:8px">
+        <button class="btn btn-sm btn-primary" onclick="submitComment()"><i class="ti ti-send" aria-hidden="true"></i> Post</button>
+      </div>`;
+  } else {
+    cf.innerHTML = `<div style="text-align:center; font-size:13px; color:var(--color-text-tertiary); padding:0.5rem">
+      <i class="ti ti-lock" aria-hidden="true"></i> Comment karne ke liye 
+      <a href="#" onclick="showOverlay('login'); return false;" style="color:var(--color-text-info)">sign in karein</a>
+    </div>`;
+  }
+}
+
+function submitComment() {
+  if (!D.user) { showOverlay('login'); return; }
+  const t = document.getElementById('cmt-in').value.trim();
+  if (!t) { notify('Pehle kuch likho','err'); return; }
+  D.comments.push({id:D.nCid++,pid:D.postId,by:D.user.un,date:'Abhi',text:t,likes:0,likedBy:[]});
+  renderComments(D.postId);
+  renderSidebar();
+  notify('Comment post ho gaya!');
+}
+
+function likePost(id) {
+  if (!D.user) { showOverlay('login'); return; }
+  const p=D.posts.find(x=>x.id===id), un=D.user.un;
+  if (p.likedBy.includes(un)) { p.likes--; p.likedBy=p.likedBy.filter(x=>x!==un); }
+  else { p.likes++; p.likedBy.push(un); }
+  openPost(id); renderPosts();
+}
+
+function likeComment(id) {
+  if (!D.user) { showOverlay('login'); return; }
+  const c=D.comments.find(x=>x.id===id), un=D.user.un;
+  if (c.likedBy.includes(un)) { c.likes--; c.likedBy=c.likedBy.filter(x=>x!==un); }
+  else { c.likes++; c.likedBy.push(un); }
+  renderComments(D.postId); renderSidebar();
+}
+
+function delPost(id) {
+  D.posts=D.posts.filter(p=>p.id!==id);
+  D.comments=D.comments.filter(c=>c.pid!==id);
+  closeDetail(); renderPosts(); notify('Post delete ho gaya');
+}
+
+function delComment(id) {
+  D.comments=D.comments.filter(c=>c.id!==id);
+  renderComments(D.postId); renderSidebar(); notify('Comment delete ho gaya');
+}
+
+renderPosts();
+</script>
